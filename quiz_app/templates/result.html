@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+{% block title %}Quiz Results - QuizMaster{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Results Header -->
+            <div class="text-center mb-5">
+                <div class="mb-4">
+                    <i class="bi bi-trophy-fill display-1 text-warning"></i>
+                </div>
+                <h1 class="fw-bold text-primary">Quiz Completed!</h1>
+                <p class="lead text-muted">You've finished "{{ quiz.title }}"</p>
+            </div>
+
+            <!-- Results Card -->
+            <div class="card shadow-lg border-0 overflow-hidden mb-5">
+                <div class="card-header bg-primary text-white py-4">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h3 class="fw-bold mb-0">Your Score</h3>
+                        </div>
+                        <div class="col-auto">
+                            <span class="badge bg-white text-primary fs-6 px-3 py-2">{{ score }}%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <!-- Score Visualization -->
+                    <div class="p-5 text-center border-bottom">
+                        <div class="score-circle mx-auto position-relative mb-4" style="width: 180px; height: 180px;">
+                            <svg width="180" height="180" viewBox="0 0 180 180">
+                                <circle cx="90" cy="90" r="80" stroke="#e9ecef" stroke-width="10" fill="none"></circle>
+                                <circle cx="90" cy="90" r="80" stroke="{% if score >= 80 %}#28a745{% elif score >= 60 %}#ffc107{% else %}#dc3545{% endif %}" 
+                                        stroke-width="10" fill="none" stroke-dasharray="502.4" 
+                                        stroke-dashoffset="{{ 502.4|add:'0'|floatformat:0|add:'' }}{% widthratio 100 score 1 %}">
+                                </circle>
+                            </svg>
+                            <div class="position-absolute top-50 start-50 translate-middle">
+                                <h2 class="fw-bold display-4 mb-0">{{ score }}%</h2>
+                            </div>
+                        </div>
+                        <h4 class="fw-bold mb-3">
+                            {% if score >= 80 %}
+                                Excellent Work!
+                            {% elif score >= 60 %}
+                                Good Job!
+                            {% else %}
+                                Keep Practicing!
+                            {% endif %}
+                        </h4>
+                        <p class="text-muted">
+                            {% if score >= 80 %}
+                                You have a strong understanding of this topic. Well done!
+                            {% elif score >= 60 %}
+                                You're on the right track. A little more practice will help you master this topic.
+                            {% else %}
+                                Don't worry! Review the material and try again to improve your score.
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <!-- Performance Details -->
+                    <div class="row g-0 text-center">
+                        <div class="col-md-4 p-4 border-end">
+                            <div class="text-primary mb-2">
+                                <i class="bi bi-check-circle-fill fs-1"></i>
+                            </div>
+                            <h4 class="fw-bold">{{ correct_answers }}</h4>
+                            <p class="text-muted mb-0">Correct Answers</p>
+                        </div>
+                        <div class="col-md-4 p-4 border-end">
+                            <div class="text-warning mb-2">
+                                <i class="bi bi-question-circle-fill fs-1"></i>
+                            </div>
+                            <h4 class="fw-bold">{{ total_questions }}</h4>
+                            <p class="text-muted mb-0">Total Questions</p>
+                        </div>
+                        <div class="col-md-4 p-4">
+                            <div class="text-danger mb-2">
+                                <i class="bi bi-x-circle-fill fs-1"></i>
+                            </div>
+                            <h4 class="fw-bold">{{ wrong_answers }}</h4>
+                            <p class="text-muted mb-0">Wrong Answers</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Simple Question Review Section -->
+            <div class="card border-0 shadow-sm mb-5">
+                <div class="card-header bg-transparent border-bottom-0 py-4">
+                    <h4 class="fw-bold mb-0 text-primary">
+                        <i class="bi bi-list-check me-2"></i>Quiz Summary
+                    </h4>
+                    <p class="text-muted mb-0">Your performance overview</p>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-6 mb-4">
+                            <div class="p-4 bg-success bg-opacity-10 rounded">
+                                <i class="bi bi-check-circle display-4 text-success mb-3"></i>
+                                <h3 class="fw-bold text-success">{{ correct_answers }}</h3>
+                                <p class="text-muted mb-0">Questions Correct</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <div class="p-4 bg-danger bg-opacity-10 rounded">
+                                <i class="bi bi-x-circle display-4 text-danger mb-3"></i>
+                                <h3 class="fw-bold text-danger">{{ wrong_answers }}</h3>
+                                <p class="text-muted mb-0">Questions Incorrect</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Progress Bar -->
+                    <div class="mt-4">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="fw-bold">Overall Performance</span>
+                            <span class="fw-bold text-primary">{{ score }}%</span>
+                        </div>
+                        <div class="progress" style="height: 20px;">
+                            <div class="progress-bar bg-success" style="width: {% widthratio correct_answers total_questions 100 %}%">
+                                {{ correct_answers }} Correct
+                            </div>
+                            <div class="progress-bar bg-danger" style="width: {% widthratio wrong_answers total_questions 100 %}%">
+                                {{ wrong_answers }} Incorrect
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-grid gap-3 d-md-flex justify-content-md-center mb-5">
+                <a href="{% url 'home' %}" class="btn btn-outline-primary btn-lg px-4">
+                    <i class="bi bi-house me-2"></i>Back to Home
+                </a>
+                <a href="{% url 'take_quiz' quiz.id %}" class="btn btn-primary btn-lg px-4">
+                    <i class="bi bi-arrow-repeat me-2"></i>Retry Quiz
+                </a>
+                {% if user.is_authenticated %}
+                <a href="#" class="btn btn-success btn-lg px-4">
+                    <i class="bi bi-share me-2"></i>Share Results
+                </a>
+                {% endif %}
+            </div>
+
+            <!-- Performance Tips -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent border-bottom-0 py-3">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-lightbulb text-warning me-2"></i>Tips to Improve
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex">
+                                <div class="flex-shrink-0">
+                                    <i class="bi bi-clock-history text-primary me-3"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="fw-bold">Review Regularly</h6>
+                                    <p class="text-muted small mb-0">Spend a few minutes each day reviewing topics to reinforce your knowledge.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex">
+                                <div class="flex-shrink-0">
+                                    <i class="bi bi-journal-text text-primary me-3"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="fw-bold">Take Notes</h6>
+                                    <p class="text-muted small mb-0">Write down key concepts and questions you struggled with for later review.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex">
+                                <div class="flex-shrink-0">
+                                    <i class="bi bi-people text-primary me-3"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="fw-bold">Study with Friends</h6>
+                                    <p class="text-muted small mb-0">Challenge friends to quizzes and learn from each other's strengths.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex">
+                                <div class="flex-shrink-0">
+                                    <i class="bi bi-graph-up text-primary me-3"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="fw-bold">Track Progress</h6>
+                                    <p class="text-muted small mb-0">Monitor your scores over time to identify areas that need more focus.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .score-circle circle {
+        transition: stroke-dashoffset 1.5s ease;
+        transform: rotate(-90deg);
+        transform-origin: 50% 50%;
+    }
+    
+    .card {
+        border-radius: 16px;
+    }
+    
+    .btn-lg {
+        border-radius: 12px;
+        padding: 12px 24px;
+    }
+    
+    .progress {
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    
+    .progress-bar {
+        font-weight: 600;
+        font-size: 0.8rem;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Animate the score circle
+        const circles = document.querySelectorAll('.score-circle circle:last-child');
+        circles.forEach(circle => {
+            const style = window.getComputedStyle(circle);
+            const strokeDasharray = style.getPropertyValue('stroke-dasharray');
+            circle.style.strokeDashoffset = strokeDasharray;
+            
+            setTimeout(() => {
+                const finalOffset = circle.getAttribute('stroke-dashoffset');
+                circle.style.strokeDashoffset = finalOffset;
+            }, 500);
+        });
+        
+        // Add confetti effect for high scores
+        {% if score >= 80 %}
+        setTimeout(() => {
+            createConfetti();
+        }, 1000);
+        {% endif %}
+    });
+    
+    function createConfetti() {
+        const colors = ['#4e54c8', '#8f94fb', '#ffc107', '#28a745', '#dc3545'];
+        const confettiCount = 100;
+        
+        for (let i = 0; i < confettiCount; i++) {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.cssText = `
+                position: fixed;
+                width: 10px;
+                height: 10px;
+                background-color: ${colors[Math.floor(Math.random() * colors.length)]};
+                top: -10px;
+                left: ${Math.random() * 100}vw;
+                opacity: ${Math.random() + 0.5};
+                border-radius: 2px;
+                z-index: 1000;
+                pointer-events: none;
+            `;
+            
+            document.body.appendChild(confetti);
+            
+            const animation = confetti.animate([
+                { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                { transform: `translateY(${window.innerHeight}px) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+            ], {
+                duration: Math.random() * 3000 + 2000,
+                easing: 'cubic-bezier(0.1, 0.8, 0.3, 1)'
+            });
+            
+            animation.onfinish = () => confetti.remove();
+        }
+    }
+</script>
+{% endblock %}
